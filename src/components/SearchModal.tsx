@@ -12,13 +12,14 @@ import {
 } from 'lucide-react';
 import { LESSONS } from '../data/lessons';
 import { COMPARISONS } from '../data/comparisons';
+import { TOTAL_GLOSSARY } from '../data/glossary';
 import { MCQ_BANK, SCENARIO_DRILLS } from '../data/exams';
-import { PROFESSOR_TEST_ITEMS } from '../data/professorTest';
 import { SearchHit } from '../types/course';
 import { findLocalSimilarMatches } from '../utils/semanticFallback';
 
 interface SearchModalProps {
   open: boolean;
+  initialQuery?: string;
   onClose: () => void;
   onSelectHit: (hit: SearchHit) => void;
 }
@@ -63,7 +64,7 @@ function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
   );
 }
 
-export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
+export function SearchModal({ open, initialQuery = '', onClose, onSelectHit }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const [aiMatches, setAiMatches] = useState<AiMatchResult[]>([]);
   const [similaritySource, setSimilaritySource] = useState<'ai' | 'local'>('ai');
@@ -74,6 +75,10 @@ export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
 
   useEffect(() => {
     if (open) {
+      setQuery(initialQuery);
+      setAiMatches([]);
+      setAiError(null);
+      setLastAiQuery('');
       setTimeout(() => inputRef.current?.focus(), 40);
     } else {
       setQuery('');
@@ -81,7 +86,7 @@ export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
       setAiError(null);
       setLastAiQuery('');
     }
-  }, [open]);
+  }, [open, initialQuery]);
 
   const index = useMemo<IndexedHit[]>(() => {
     const items: IndexedHit[] = [];
@@ -165,13 +170,28 @@ export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
         id: `hit-comp-${comp.id}`,
         kind: 'comparison',
         title: `${comp.title}: ${comp.pairLabel}`,
-        subtitle: `${comp.moduleCode} · Side-by-Side Comparison`,
+        subtitle: `${comp.moduleCode} · Key Distinction (X vs. Y)`,
         snippet: `${comp.literalDifference} ${comp.examWatchOut}`,
         fullBody: `${comp.literalDifference} ${comp.examWatchOut} ${allCellText}`,
         targetView: 'lessons',
         moduleId: comp.moduleId,
         comparisonId: comp.id,
         domId: `comp-${comp.id}`
+      });
+    }
+
+    for (const entry of TOTAL_GLOSSARY) {
+      if (!entry.isSupplemental) continue;
+      items.push({
+        id: `hit-gloss-${entry.id}`,
+        kind: 'definition',
+        title: entry.term,
+        subtitle: `${entry.moduleCode} · Total Glossary${entry.source ? ` (${entry.source})` : ''}`,
+        snippet: `${entry.definition} ${entry.examNote}`,
+        fullBody: `${entry.definition} ${entry.examNote} ${entry.source ?? ''}`,
+        targetView: 'lessons',
+        moduleId: entry.moduleId,
+        domId: `gloss-${entry.id}`
       });
     }
 
@@ -187,21 +207,6 @@ export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
         moduleId: mcq.moduleId,
         questionId: mcq.id,
         domId: `mcq-${mcq.id}`
-      });
-    }
-
-    for (const prof of PROFESSOR_TEST_ITEMS) {
-      items.push({
-        id: `hit-prof-${prof.id}`,
-        kind: 'question',
-        title: `Prof Form #${prof.number}: ${prof.canonicalAnswer}`,
-        subtitle: `${prof.moduleCode} · Professor Final Exam Identification`,
-        snippet: prof.prompt,
-        fullBody: `${prof.prompt} ${prof.canonicalAnswer} ${prof.acceptedAnswers.join(' ')} ${prof.explanation} ${prof.sourceSlideNote}`,
-        targetView: 'exam',
-        moduleId: prof.moduleId,
-        questionId: prof.id,
-        domId: `prof-${prof.id}`
       });
     }
 

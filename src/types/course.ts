@@ -9,20 +9,7 @@ export type ModuleId =
 
 export type AppView = 'lessons' | 'exam';
 
-export type ExamSubMode = 'mcq' | 'professor' | 'drills' | 'essays';
-
-export interface ProfessorIdentificationItem {
-  id: string;
-  number: number;
-  moduleId: ModuleId;
-  moduleCode: string;
-  prompt: string;
-  canonicalAnswer: string;
-  acceptedAnswers: string[];
-  explanation: string;
-  sourceSlideNote: string;
-  multipleValidNote?: string;
-}
+export type ExamSubMode = 'mcq' | 'drills' | 'essays';
 
 export interface LessonSection {
   id: string;

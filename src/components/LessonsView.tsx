@@ -5,6 +5,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   BookOpen,
+  BookText,
   Layers,
   Columns2,
   GraduationCap,
@@ -15,10 +16,12 @@ import {
 } from 'lucide-react';
 import { LESSONS, LESSON_BY_ID } from '../data/lessons';
 import { COMPARISONS } from '../data/comparisons';
+import { TOTAL_GLOSSARY } from '../data/glossary';
 import { ComparisonMatrix, ModuleId } from '../types/course';
 import { CustomDropdown, DropdownOption } from './ui/CustomDropdown';
 import { ModuleVisualHub } from './visuals/ModuleVisualHub';
 import { WalkthroughCard } from './WalkthroughCard';
+import { TotalGlossarySection } from './GlossaryView';
 import {
   AllComparisonsSection,
   ComparisonExampleModal,
@@ -26,7 +29,7 @@ import {
   ModalPointer
 } from './ComparisonsView';
 
-export type LessonSelection = ModuleId | 'all-comparisons';
+export type LessonSelection = ModuleId | 'all-comparisons' | 'total-glossary';
 
 interface LessonsViewProps {
   activeSelection: LessonSelection;
@@ -35,6 +38,7 @@ interface LessonsViewProps {
   onToggleReviewed: (id: ModuleId) => void;
   highlightDomId?: string | null;
   onJumpToExam: (moduleId: ModuleId) => void;
+  onJumpToLessonTarget?: (moduleId: ModuleId, domId?: string) => void;
 }
 
 export function LessonsView({
@@ -43,7 +47,8 @@ export function LessonsView({
   reviewedIds,
   onToggleReviewed,
   highlightDomId,
-  onJumpToExam
+  onJumpToExam,
+  onJumpToLessonTarget
 }: LessonsViewProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [readerTab, setReaderTab] = useState<'textbook' | 'slides'>('textbook');
@@ -62,9 +67,11 @@ export function LessonsView({
   }, [highlightDomId]);
 
   const isAllComparisons = activeSelection === 'all-comparisons';
-  const lesson = !isAllComparisons
-    ? LESSON_BY_ID[activeSelection] ?? LESSONS[0]
-    : LESSONS[0];
+  const isTotalGlossary = activeSelection === 'total-glossary';
+  const lesson =
+    !isAllComparisons && !isTotalGlossary
+      ? LESSON_BY_ID[activeSelection] ?? LESSONS[0]
+      : LESSONS[0];
   const isReviewed = reviewedIds.includes(lesson.id);
 
   const mobileLessonOptions: DropdownOption[] = [
@@ -75,8 +82,13 @@ export function LessonsView({
     })),
     {
       value: 'all-comparisons',
-      label: `All Comparisons Directory (${COMPARISONS.length} Pairs)`,
+      label: `All Key Distinctions (${COMPARISONS.length} Pairs)`,
       sublabel: 'Master X vs. Y Reference Across All Modules'
+    },
+    {
+      value: 'total-glossary',
+      label: `Total Glossary (${TOTAL_GLOSSARY.length} Terms)`,
+      sublabel: 'Complete A–Z Vocabulary Across All Modules'
     }
   ];
 
@@ -132,7 +144,7 @@ export function LessonsView({
 
             <div className="space-y-1">
               {LESSONS.map((item) => {
-                const active = !isAllComparisons && item.id === lesson.id;
+                const active = !isAllComparisons && !isTotalGlossary && item.id === lesson.id;
                 const done = reviewedIds.includes(item.id);
                 return (
                   <button
@@ -163,7 +175,7 @@ export function LessonsView({
               })}
             </div>
 
-            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+            <div className="mt-3 space-y-1 border-t border-slate-200 pt-3 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => onSelect('all-comparisons')}
@@ -175,9 +187,27 @@ export function LessonsView({
               >
                 <Columns2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold leading-snug">All Comparisons</p>
+                  <p className="text-xs font-semibold leading-snug">Key Distinctions</p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {COMPARISONS.length} side-by-side matrices
+                    {COMPARISONS.length} X vs. Y matrices
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSelect('total-glossary')}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${
+                  isTotalGlossary
+                    ? 'bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100'
+                    : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                }`}
+              >
+                <BookText className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold leading-snug">Total Glossary</p>
+                  <p className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400">
+                    {TOTAL_GLOSSARY.length} A–Z course terms
                   </p>
                 </div>
               </button>
@@ -196,9 +226,21 @@ export function LessonsView({
           </div>
         )}
 
-        {/* Main Column: Either Master All Comparisons OR Active Lesson + Its Comparisons */}
+        {/* Main Column: Total Glossary, Master Key Distinctions, OR Active Lesson */}
         <article className="min-w-0 flex-1 space-y-6">
-          {isAllComparisons ? (
+          {isTotalGlossary ? (
+            <TotalGlossarySection
+              highlightDomId={highlightDomId}
+              onJumpToLesson={(modId, domId) => {
+                if (onJumpToLessonTarget) {
+                  onJumpToLessonTarget(modId, domId);
+                } else {
+                  onSelect(modId);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+            />
+          ) : isAllComparisons ? (
             <AllComparisonsSection
               highlightDomId={highlightDomId}
               onOpenCellExample={handleOpenCellExample}
@@ -276,11 +318,22 @@ export function LessonsView({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      onClick={() => {
+                        onSelect('total-glossary');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                    >
+                      <BookText className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                      Total Glossary ({TOTAL_GLOSSARY.length})
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => onSelect('all-comparisons')}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
                     >
                       <Columns2 className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
-                      All Comparisons ({COMPARISONS.length})
+                      Key Distinctions ({COMPARISONS.length})
                     </button>
                     <button
                       type="button"
@@ -433,7 +486,7 @@ export function LessonsView({
                       <div className="flex flex-wrap items-end justify-between gap-2">
                         <div>
                           <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
-                            Side-by-Side Comparisons for {lesson.code}
+                            Key Distinctions for {lesson.code}
                           </h2>
                           <p className="text-xs text-slate-600 dark:text-slate-400">
                             Literal exam distinctions with everyday analogy examples inside every cell.
@@ -447,7 +500,7 @@ export function LessonsView({
                           }}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
                         >
-                          View All {COMPARISONS.length} Course Comparisons
+                          View All {COMPARISONS.length} Course Distinctions
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       </div>

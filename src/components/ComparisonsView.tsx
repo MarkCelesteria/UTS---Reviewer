@@ -32,7 +32,7 @@ export function ComparisonTableCard({
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Side-by-Side Comparison · {matrix.moduleCode} · {matrix.title}
+            Key Distinction Matrix · {matrix.moduleCode} · {matrix.title}
           </p>
           <h3 className="mt-0.5 font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
             {matrix.pairLabel}
@@ -273,7 +273,7 @@ export function AllComparisonsSection({
               Master Reference · All {COMPARISONS.length} Exam Pairs
             </p>
             <h1 className="mt-1 font-display text-2xl font-semibold text-slate-900 sm:text-3xl dark:text-slate-100">
-              All Side-by-Side Comparisons
+              All Key Concept Distinctions
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
               Review every "X vs. Y" distinction across the entire course in one feed, or tap "Open Module" to jump into the full chapter prose.

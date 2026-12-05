@@ -1,0 +1,6 @@
+{
+  "name": "SelfCraft — Understanding the Self",
+  "description": "Complete textbook-depth study guide, interactive psychology simulations, side-by-side comparisons, and exam simulator for Understanding the Self (Modules 2.4–3.3.3).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

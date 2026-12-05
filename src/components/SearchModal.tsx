@@ -14,6 +14,7 @@ import { LESSONS } from '../data/lessons';
 import { COMPARISONS } from '../data/comparisons';
 import { TOTAL_GLOSSARY } from '../data/glossary';
 import { MCQ_BANK, SCENARIO_DRILLS } from '../data/exams';
+import { PROF_REVIEW_QUESTIONS } from '../data/professorTest';
 import { SearchHit } from '../types/course';
 import { findLocalSimilarMatches } from '../utils/semanticFallback';
 
@@ -224,6 +225,21 @@ export function SearchModal({ open, initialQuery = '', onClose, onSelectHit }: S
         moduleId: drill.moduleId,
         questionId: drill.id,
         domId: `drill-${drill.id}`
+      });
+    }
+
+    for (const pq of PROF_REVIEW_QUESTIONS) {
+      items.push({
+        id: `hit-prof-${pq.id}`,
+        kind: 'question',
+        title: pq.conceptAnchor,
+        subtitle: `${pq.moduleCode} · Prof Review (${pq.difficulty})`,
+        snippet: pq.stem,
+        fullBody: `${pq.stem} ${pq.options.map((o) => `${o.text} ${o.rationale}`).join(' ')}`,
+        targetView: 'exam',
+        moduleId: pq.moduleId,
+        questionId: pq.id,
+        domId: `prof-${pq.id}`
       });
     }
 

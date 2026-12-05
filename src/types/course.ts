@@ -9,7 +9,7 @@ export type ModuleId =
 
 export type AppView = 'lessons' | 'exam';
 
-export type ExamSubMode = 'mcq' | 'drills' | 'essays';
+export type ExamSubMode = 'mcq' | 'drills' | 'essays' | 'prof-review';
 
 export interface LessonSection {
   id: string;

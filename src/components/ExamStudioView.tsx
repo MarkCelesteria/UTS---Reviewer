@@ -6,9 +6,13 @@ import {
   Shuffle,
   BookOpen,
   FileText,
-  ChevronRight
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  AlertTriangle
 } from 'lucide-react';
 import { MCQ_BANK, SCENARIO_DRILLS, ESSAY_PROMPTS } from '../data/exams';
+import { PROF_REVIEW_QUESTIONS, PROF_SLIDE_FOCUS } from '../data/professorTest';
 import { ExamSubMode, McqQuestion, ModuleId } from '../types/course';
 import { CustomDropdown, DropdownOption } from './ui/CustomDropdown';
 
@@ -43,6 +47,11 @@ export function ExamStudioView({
   const [essayChecks, setEssayChecks] = useState<Record<string, boolean>>({});
   const [essayModelVisible, setEssayModelVisible] = useState<Record<string, boolean>>({});
 
+  // Prof Review states
+  const [profAnswers, setProfAnswers] = useState<Record<string, string>>({});
+  const [profShuffleSeed, setProfShuffleSeed] = useState(0);
+  const [focusNotesOpen, setFocusNotesOpen] = useState(true);
+
   const filterOptions: DropdownOption[] = [
     { value: 'all', label: 'All Modules (Full Comprehensive Exam)' },
     { value: '2-4', label: 'Module 2.4 · Political Self' },
@@ -75,6 +84,35 @@ export function ExamStudioView({
     return q.options.some((o) => o.id === chosen && o.isCorrect);
   }).length;
 
+  const filteredProfQuestions = useMemo(() => {
+    const base: McqQuestion[] =
+      moduleFilter === 'all'
+        ? PROF_REVIEW_QUESTIONS
+        : PROF_REVIEW_QUESTIONS.filter((q) => q.moduleId === moduleFilter);
+
+    if (profShuffleSeed === 0) return base;
+    const copy = [...base];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = (i * 5 + profShuffleSeed * 7) % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, [moduleFilter, profShuffleSeed]);
+
+  const filteredProfFocus = useMemo(
+    () =>
+      moduleFilter === 'all'
+        ? PROF_SLIDE_FOCUS
+        : PROF_SLIDE_FOCUS.filter((f) => f.moduleId === moduleFilter),
+    [moduleFilter]
+  );
+
+  const profAnsweredCount = filteredProfQuestions.filter((q) => profAnswers[q.id]).length;
+  const profCorrectCount = filteredProfQuestions.filter((q) => {
+    const chosen = profAnswers[q.id];
+    return q.options.some((o) => o.id === chosen && o.isCorrect);
+  }).length;
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header & Mode Switcher */}
@@ -92,7 +130,8 @@ export function ExamStudioView({
           {[
             { id: 'mcq', label: `MCQ Bank (${MCQ_BANK.length})` },
             { id: 'drills', label: `Case Drills (${SCENARIO_DRILLS.length})` },
-            { id: 'essays', label: `Essay Rubrics (${ESSAY_PROMPTS.length})` }
+            { id: 'essays', label: `Essay Rubrics (${ESSAY_PROMPTS.length})` },
+            { id: 'prof-review', label: `Prof Review (${PROF_REVIEW_QUESTIONS.length})` }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -437,6 +476,193 @@ export function ExamStudioView({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* PROF REVIEW */}
+      {subMode === 'prof-review' && (
+        <div className="space-y-5">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <CustomDropdown
+                label="Topic Filter"
+                value={moduleFilter}
+                options={filterOptions}
+                onChange={setModuleFilter}
+                className="w-full sm:w-72"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="mr-1 font-mono-num text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  Score: {profCorrectCount} / {profAnsweredCount} answered ({filteredProfQuestions.length} total)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setProfShuffleSeed((s) => s + 1)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  Shuffle
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProfAnswers({})}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 whitespace-nowrap"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Clear Answers
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* High-Yield Slide Traps & Emphasis Sheet */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Professor’s Exam Review Sheet · High-Yield Slide Traps
+                </p>
+                <h2 className="mt-0.5 font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
+                  Key Lecture Emphasis &amp; Watch-Outs ({filteredProfFocus.length})
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFocusNotesOpen((o) => !o)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+              >
+                {focusNotesOpen ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    Hide Focus Notes
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" />
+                    Show Focus Notes
+                  </>
+                )}
+              </button>
+            </div>
+
+            {focusNotesOpen && (
+              <div className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                {filteredProfFocus.map((item) => (
+                  <div key={item.moduleId} className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">
+                        {item.moduleCode} · {item.topic}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => onJumpToLesson(item.moduleId)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        Open Module
+                      </button>
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                      {item.emphasis}
+                    </p>
+                    <p className="mt-2 flex items-start gap-1.5 text-xs font-medium leading-relaxed text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>Exam Watch-Out: {item.watchOut}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Mock Professor Exam Items */}
+          <div className="space-y-4">
+            {filteredProfQuestions.map((q, idx) => {
+              const chosenId = profAnswers[q.id];
+              const isHighlighted = highlightDomId === `prof-${q.id}`;
+              return (
+                <div
+                  key={q.id}
+                  id={`prof-${q.id}`}
+                  className={`rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900 ${
+                    isHighlighted ? 'search-jump-highlight' : ''
+                  }`}
+                >
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Prof Q{idx + 1} · {q.moduleCode} · {q.difficulty} · {q.conceptAnchor}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onJumpToLesson(q.moduleId)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      Review Lesson
+                    </button>
+                  </div>
+
+                  <p className="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+                    {q.stem}
+                  </p>
+
+                  <div className="mt-4 space-y-2.5">
+                    {q.options.map((opt) => {
+                      const isSelected = chosenId === opt.id;
+                      const showFeedback = Boolean(chosenId);
+                      let styleClass =
+                        'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-200';
+                      if (showFeedback) {
+                        if (opt.isCorrect) {
+                          styleClass =
+                            'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-500/80 dark:bg-emerald-950/40 dark:text-emerald-100';
+                        } else if (isSelected) {
+                          styleClass =
+                            'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-500/80 dark:bg-rose-950/40 dark:text-rose-100';
+                        } else {
+                          styleClass =
+                            'border-slate-200 bg-white text-slate-500 opacity-85 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            setProfAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
+                          }
+                          className={`w-full rounded-xl border p-3.5 text-left transition ${styleClass}`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <span className="mt-0.5 font-mono-num text-xs font-bold uppercase shrink-0">
+                              {opt.id}.
+                            </span>
+                            <div className="flex-1 text-sm leading-relaxed">
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-medium">{opt.text}</span>
+                                {showFeedback && opt.isCorrect && (
+                                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                )}
+                                {showFeedback && isSelected && !opt.isCorrect && (
+                                  <XCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                                )}
+                              </div>
+                              {showFeedback && (
+                                <p className="mt-2 border-t border-slate-200/70 pt-2 text-xs leading-relaxed dark:border-slate-700/70">
+                                  {opt.rationale}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

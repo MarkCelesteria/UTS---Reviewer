@@ -165,6 +165,8 @@ export default function App() {
       setExamFilter(hit.moduleId ?? 'all');
       if (hit.domId?.startsWith('drill-')) {
         setExamSubMode('drills');
+      } else if (hit.domId?.startsWith('prof-')) {
+        setExamSubMode('prof-review');
       } else {
         setExamSubMode('mcq');
       }

@@ -158,6 +158,8 @@ export default function App() {
     if (hit.targetView === 'lessons') {
       if (hit.domId?.startsWith('gloss-')) {
         setLessonSelection('total-glossary');
+      } else if (hit.domId?.startsWith('qr-')) {
+        setLessonSelection('quick-review');
       } else if (hit.moduleId) {
         setLessonSelection(hit.moduleId);
       }

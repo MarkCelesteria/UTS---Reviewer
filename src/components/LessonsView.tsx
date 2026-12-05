@@ -12,16 +12,19 @@ import {
   Quote,
   AlertTriangle,
   Info,
-  ArrowRight
+  ArrowRight,
+  Zap
 } from 'lucide-react';
 import { LESSONS, LESSON_BY_ID } from '../data/lessons';
 import { COMPARISONS } from '../data/comparisons';
 import { TOTAL_GLOSSARY } from '../data/glossary';
+import { QUICK_REVIEW_MODULES } from '../data/quickReview';
 import { ComparisonMatrix, ModuleId } from '../types/course';
 import { CustomDropdown, DropdownOption } from './ui/CustomDropdown';
 import { ModuleVisualHub } from './visuals/ModuleVisualHub';
 import { WalkthroughCard } from './WalkthroughCard';
 import { TotalGlossarySection } from './GlossaryView';
+import { QuickReviewSection } from './QuickReviewView';
 import {
   AllComparisonsSection,
   ComparisonExampleModal,
@@ -29,7 +32,11 @@ import {
   ModalPointer
 } from './ComparisonsView';
 
-export type LessonSelection = ModuleId | 'all-comparisons' | 'total-glossary';
+export type LessonSelection =
+  | ModuleId
+  | 'all-comparisons'
+  | 'total-glossary'
+  | 'quick-review';
 
 interface LessonsViewProps {
   activeSelection: LessonSelection;
@@ -68,8 +75,9 @@ export function LessonsView({
 
   const isAllComparisons = activeSelection === 'all-comparisons';
   const isTotalGlossary = activeSelection === 'total-glossary';
+  const isQuickReview = activeSelection === 'quick-review';
   const lesson =
-    !isAllComparisons && !isTotalGlossary
+    !isAllComparisons && !isTotalGlossary && !isQuickReview
       ? LESSON_BY_ID[activeSelection] ?? LESSONS[0]
       : LESSONS[0];
   const isReviewed = reviewedIds.includes(lesson.id);
@@ -80,6 +88,11 @@ export function LessonsView({
       label: `${l.code}: ${l.title}`,
       sublabel: `${l.partTitle}${reviewedIds.includes(l.id) ? ' · Reviewed' : ''}`
     })),
+    {
+      value: 'quick-review',
+      label: `Quick Review (${QUICK_REVIEW_MODULES.length} Modules Express)`,
+      sublabel: 'Direct facts & lists across the entire course'
+    },
     {
       value: 'all-comparisons',
       label: `All Key Distinctions (${COMPARISONS.length} Pairs)`,
@@ -144,7 +157,8 @@ export function LessonsView({
 
             <div className="space-y-1">
               {LESSONS.map((item) => {
-                const active = !isAllComparisons && !isTotalGlossary && item.id === lesson.id;
+                const active =
+                  !isAllComparisons && !isTotalGlossary && !isQuickReview && item.id === lesson.id;
                 const done = reviewedIds.includes(item.id);
                 return (
                   <button
@@ -176,6 +190,24 @@ export function LessonsView({
             </div>
 
             <div className="mt-3 space-y-1 border-t border-slate-200 pt-3 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => onSelect('quick-review')}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${
+                  isQuickReview
+                    ? 'bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100'
+                    : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                }`}
+              >
+                <Zap className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold leading-snug">Quick Review</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    All {QUICK_REVIEW_MODULES.length} modules · direct notes
+                  </p>
+                </div>
+              </button>
+
               <button
                 type="button"
                 onClick={() => onSelect('all-comparisons')}
@@ -226,9 +258,18 @@ export function LessonsView({
           </div>
         )}
 
-        {/* Main Column: Total Glossary, Master Key Distinctions, OR Active Lesson */}
+        {/* Main Column: Quick Review, Total Glossary, Master Key Distinctions, OR Active Lesson */}
         <article className="min-w-0 flex-1 space-y-6">
-          {isTotalGlossary ? (
+          {isQuickReview ? (
+            <QuickReviewSection
+              highlightDomId={highlightDomId}
+              onJumpToLesson={(modId) => {
+                onSelect(modId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onJumpToExam={onJumpToExam}
+            />
+          ) : isTotalGlossary ? (
             <TotalGlossarySection
               highlightDomId={highlightDomId}
               onJumpToLesson={(modId, domId) => {
@@ -316,6 +357,17 @@ export function LessonsView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect('quick-review');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                    >
+                      <Zap className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                      Quick Review
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

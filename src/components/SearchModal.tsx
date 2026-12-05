@@ -13,6 +13,7 @@ import {
 import { LESSONS } from '../data/lessons';
 import { COMPARISONS } from '../data/comparisons';
 import { TOTAL_GLOSSARY } from '../data/glossary';
+import { QUICK_REVIEW_MODULES } from '../data/quickReview';
 import { MCQ_BANK, SCENARIO_DRILLS } from '../data/exams';
 import { PROF_IDENTIFICATION_ITEMS, PROF_REVIEW_QUESTIONS } from '../data/professorTest';
 import { SearchHit } from '../types/course';
@@ -178,6 +179,23 @@ export function SearchModal({ open, initialQuery = '', onClose, onSelectHit }: S
         moduleId: comp.moduleId,
         comparisonId: comp.id,
         domId: `comp-${comp.id}`
+      });
+    }
+
+    for (const qr of QUICK_REVIEW_MODULES) {
+      const bodyText = qr.groups
+        .map((g) => `${g.heading} ${g.items.map((i) => `${i.label} ${i.note ?? ''}`).join(' ')}`)
+        .join(' ');
+      items.push({
+        id: `hit-qr-${qr.moduleId}`,
+        kind: 'lesson',
+        title: `Quick Review · ${qr.moduleCode}: ${qr.title}`,
+        subtitle: 'Express Direct Review Sheet',
+        snippet: qr.coreLine,
+        fullBody: `${qr.coreLine} ${bodyText}`,
+        targetView: 'lessons',
+        moduleId: qr.moduleId,
+        domId: `qr-mod-${qr.moduleId}`
       });
     }
 

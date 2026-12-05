@@ -188,17 +188,17 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-[#0B1120] dark:text-slate-100">
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 transition-colors dark:bg-[#0B1120] dark:text-slate-100">
       {/* Compact Sticky Top Header: Brand + Lessons / Exam Studio + Theme Toggle */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/90">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1.5 px-2.5 sm:gap-3 sm:px-6 lg:px-8">
           {/* Left: Brand */}
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white">
-              <BookMarked className="h-4 w-4" />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-sky-600 text-white shrink-0">
+              <BookMarked className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
             <div className="leading-none">
-              <span className="font-display text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
+              <span className="font-display text-xs font-bold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
                 SelfCraft
               </span>
               <span className="hidden text-[11px] font-medium text-slate-500 md:block dark:text-slate-400">
@@ -210,18 +210,18 @@ export default function App() {
           {/* Center: Only Lessons or Exam Studio */}
           <nav
             aria-label="Primary sections"
-            className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900"
+            className="flex min-w-0 items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 p-0.5 sm:gap-1 sm:p-1 dark:border-slate-800 dark:bg-slate-900"
           >
             <button
               type="button"
               onClick={() => setActiveView('lessons')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap shrink-0 sm:px-4 ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition whitespace-nowrap shrink-0 sm:gap-1.5 sm:px-4 ${
                 activeView === 'lessons'
                   ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
-              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <BookOpen className="hidden h-3.5 w-3.5 shrink-0 min-[380px]:block" />
               <span>Lessons</span>
             </button>
 
@@ -231,13 +231,13 @@ export default function App() {
                 setActiveView('exam');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap shrink-0 sm:px-4 ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition whitespace-nowrap shrink-0 sm:gap-1.5 sm:px-4 ${
                 activeView === 'exam'
                   ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
-              <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+              <GraduationCap className="hidden h-3.5 w-3.5 shrink-0 min-[380px]:block" />
               <span>Exam Studio</span>
             </button>
           </nav>
@@ -265,16 +265,16 @@ export default function App() {
             left: `${selectionState.left}px`,
             transform: 'translateX(-50%)'
           }}
-          className="fixed z-40 flex items-center gap-1 rounded-xl border border-sky-300 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xl dark:border-sky-500 dark:bg-sky-600"
+          className="fixed z-40 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-xl border border-sky-300 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xl dark:border-sky-500 dark:bg-sky-600"
         >
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => openSearchWithText(selectionState.text)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="inline-flex min-w-0 items-center gap-1.5"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span>
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
               Search “
               {selectionState.text.length > 26
                 ? `${selectionState.text.slice(0, 26)}…`
@@ -287,7 +287,7 @@ export default function App() {
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setSelectionState(null)}
             aria-label="Dismiss selection search"
-            className="rounded p-0.5 text-slate-300 hover:text-white"
+            className="shrink-0 rounded p-0.5 text-slate-300 hover:text-white"
           >
             <X className="h-3 w-3" />
           </button>
@@ -295,7 +295,7 @@ export default function App() {
       )}
 
       {/* Active Workspace View */}
-      <main className="pb-24">
+      <main className="pb-28">
         {activeView === 'lessons' && (
           <LessonsView
             activeSelection={lessonSelection}
@@ -346,10 +346,10 @@ export default function App() {
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => openSearchWithText(selectionState.text)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 whitespace-nowrap shrink-0"
+              className="inline-flex max-w-[46vw] items-center gap-1.5 rounded-xl bg-sky-600 px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 shrink-0 sm:max-w-none sm:px-3"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              <span>
+              <span className="truncate">
                 Search “
                 {selectionState.text.length > 16
                   ? `${selectionState.text.slice(0, 16)}…`

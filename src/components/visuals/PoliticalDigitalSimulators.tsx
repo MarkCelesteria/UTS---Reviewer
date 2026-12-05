@@ -311,7 +311,7 @@ export function CitizenshipSimulator() {
               <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Parental Citizenship
               </span>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {[
                   { id: 'mother-ph', label: 'Mother PH' },
                   { id: 'father-ph', label: 'Father PH' },
@@ -321,7 +321,7 @@ export function CitizenshipSimulator() {
                     key={opt.id}
                     type="button"
                     onClick={() => setParentCitizen(opt.id as typeof parentCitizen)}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                    className={`flex-1 min-w-[96px] rounded-lg border px-2.5 py-1.5 text-center text-xs font-medium transition ${
                       parentCitizen === opt.id
                         ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -333,16 +333,16 @@ export function CitizenshipSimulator() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Birthplace Soil
                 </span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => setBirthSoil('philippines')}
-                    className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                    className={`flex-1 rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition whitespace-nowrap ${
                       birthSoil === 'philippines'
                         ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -353,7 +353,7 @@ export function CitizenshipSimulator() {
                   <button
                     type="button"
                     onClick={() => setBirthSoil('abroad')}
-                    className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                    className={`flex-1 rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition whitespace-nowrap ${
                       birthSoil === 'abroad'
                         ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -368,11 +368,11 @@ export function CitizenshipSimulator() {
                 <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Jan 17, 1973 Cutoff
                 </span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => setBirthPeriod('pre-1973')}
-                    className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                    className={`flex-1 rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition whitespace-nowrap ${
                       birthPeriod === 'pre-1973'
                         ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -383,7 +383,7 @@ export function CitizenshipSimulator() {
                   <button
                     type="button"
                     onClick={() => setBirthPeriod('post-1973')}
-                    className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                    className={`flex-1 rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition whitespace-nowrap ${
                       birthPeriod === 'post-1973'
                         ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -608,11 +608,11 @@ export function DigitalSelfVisualizer() {
               <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Historical Baseline Toggle
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setEra('past')}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                  className={`flex-1 min-w-[110px] rounded-lg border px-3 py-2 text-xs font-semibold transition whitespace-nowrap ${
                     era === 'past'
                       ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                       : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'

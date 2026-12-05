@@ -8,6 +8,292 @@ export interface ProfSlideFocus {
   watchOut: string;
 }
 
+export interface ProfIdentificationItem {
+  id: string;
+  number: number;
+  moduleId: ModuleId;
+  moduleCode: string;
+  prompt: string;
+  officialAnswer: string;
+  acceptedAnswers: string[];
+  explanation: string;
+}
+
+export const PROF_IDENTIFICATION_ITEMS: ProfIdentificationItem[] = [
+  {
+    id: 'teacher-01',
+    number: 1,
+    moduleId: '2-5',
+    moduleCode: 'Module 2.5',
+    prompt: '______ online has resulted in a disinhibition which can have positive and negative impacts',
+    officialAnswer: 'ANONYMITY',
+    acceptedAnswers: ['ANONYMITY', 'ANONYMITY ONLINE'],
+    explanation:
+      'Screen anonymity and hidden physical cues loosen everyday social brakes (Online Disinhibition), producing both helpful self-disclosure and toxic hostility.'
+  },
+  {
+    id: 'teacher-02',
+    number: 2,
+    moduleId: '2-5',
+    moduleCode: 'Module 2.5',
+    prompt: 'It is the process of creating a carefully chosen digital representation or expression of the real-world self.',
+    officialAnswer: 'SELECTIVE SELF-PRESENTATION',
+    acceptedAnswers: [
+      'SELECTIVE SELF-PRESENTATION',
+      'SELECTIVE SELF PRESENTATION',
+      'SELF-PRESENTATION',
+      'SELF PRESENTATION'
+    ],
+    explanation:
+      'Selective Self-Presentation curates specific photos, captions, and bios to project an intentional online version of the real-world self.'
+  },
+  {
+    id: 'teacher-03',
+    number: 3,
+    moduleId: '2-4',
+    moduleCode: 'Module 2.4',
+    prompt:
+      'At the start of the semester, Berta was eager to participate in group activities, but her classmates now report that she is frequently absent and fails to contribute to group tasks. What Filipino trait does Berta exhibit?',
+    officialAnswer: 'NINGAS COGON',
+    acceptedAnswers: [
+      'NINGAS COGON',
+      'NINGAS-COGON',
+      'NINGAS KUGON',
+      'NINGAS-KUGON',
+      'NINGAS COGON SYNDROME'
+    ],
+    explanation:
+      'Ningas Cogon describes intense enthusiasm at the launch of an endeavor followed by rapid burnout and abandonment once steady effort is required.'
+  },
+  {
+    id: 'teacher-04',
+    number: 4,
+    moduleId: '3-2',
+    moduleCode: 'Module 3.2',
+    prompt: 'What does A in S.M.A.R.T. goals stand for?',
+    officialAnswer: 'ATTAINABLE',
+    acceptedAnswers: ['ATTAINABLE', 'ACHIEVABLE', 'ATTAINABLE / ACHIEVABLE'],
+    explanation:
+      'In Module 3.2, S.M.A.R.T. stands for Specific, Measurable, Attainable (achievable/realistic), Relevant, and Time-bound.'
+  },
+  {
+    id: 'teacher-05',
+    number: 5,
+    moduleId: '3-3-1',
+    moduleCode: 'Module 3.3.1',
+    prompt: 'Name one function of emotions.',
+    officialAnswer: 'SURVIVAL (OR DECISION-MAKING / COMMUNICATION / RELATIONSHIP-BUILDING / MOTIVATION / ADAPTATION)',
+    acceptedAnswers: [
+      'SURVIVAL',
+      'DECISION-MAKING',
+      'DECISION MAKING',
+      'COMMUNICATION',
+      'COMMUNICATING',
+      'RELATIONSHIP-BUILDING',
+      'RELATIONSHIP BUILDING',
+      'RELATIONSHIPS',
+      'BUILDING RELATIONSHIPS',
+      'MOTIVATION',
+      'MOTIVATION AND ACTION',
+      'MOTIVATION & ACTION',
+      'ACTION',
+      'ADAPTATION',
+      'ADAPTING'
+    ],
+    explanation:
+      'Module 3.3.1 lists 6 core Functions of Emotions: Survival, Decision-Making, Communication, Relationship-Building, Motivation & Action, and Adaptation.'
+  },
+  {
+    id: 'teacher-06',
+    number: 6,
+    moduleId: '3-3-2',
+    moduleCode: 'Module 3.3.2',
+    prompt:
+      'It is the capacity for recognizing our own feelings and those of others, for motivating ourselves, and for managing emotions effectively in ourselves and others.',
+    officialAnswer: 'EMOTIONAL INTELLIGENCE',
+    acceptedAnswers: ['EMOTIONAL INTELLIGENCE', 'EI', 'EQ'],
+    explanation:
+      'Daniel Goleman (1998) defines Emotional Intelligence as recognizing our own and others’ feelings, motivating ourselves, and managing emotions smoothly.'
+  },
+  {
+    id: 'teacher-07',
+    number: 7,
+    moduleId: '3-2',
+    moduleCode: 'Module 3.2',
+    prompt: "In Maslow's hierarchy of needs, this is the most basic human need.",
+    officialAnswer: 'PHYSIOLOGICAL NEEDS',
+    acceptedAnswers: [
+      'PHYSIOLOGICAL NEEDS',
+      'PHYSIOLOGICAL',
+      'PHYSIOLOGICAL NEED',
+      'BASIC PHYSIOLOGICAL NEEDS'
+    ],
+    explanation:
+      'Maslow’s foundation tier starts with Physiological Needs (food, water, air, sleep, shelter) before Safety, Love/Belonging, Esteem, and Self-Actualization.'
+  },
+  {
+    id: 'teacher-08',
+    number: 8,
+    moduleId: '3-1',
+    moduleCode: 'Module 3.1',
+    prompt: "It is the ability of the brain to change throughout one's life.",
+    officialAnswer: 'NEUROPLASTICITY',
+    acceptedAnswers: ['NEUROPLASTICITY', 'BRAIN PLASTICITY', 'NEURAL PLASTICITY'],
+    explanation:
+      'Neuroplasticity enables the brain to remodel across the lifespan by forming new neural connections, thickening myelin sheaths, and reorganizing active pathways.'
+  },
+  {
+    id: 'teacher-09',
+    number: 9,
+    moduleId: '3-1',
+    moduleCode: 'Module 3.1',
+    prompt:
+      'It is defined as the complex array of mental processes involved in remembering, perceiving, and thinking, and how these processes are employed.',
+    officialAnswer: 'COGNITION',
+    acceptedAnswers: ['COGNITION'],
+    explanation:
+      'Verbatim definition from Ashcraft & Radavansky (2010) in Module 3.1: Cognition encompasses both the mental processes and how we deploy them.'
+  },
+  {
+    id: 'teacher-10',
+    number: 10,
+    moduleId: '3-1',
+    moduleCode: 'Module 3.1',
+    prompt: 'Who introduced the triarchic theory of intelligence?',
+    officialAnswer: 'ROBERT STERNBERG',
+    acceptedAnswers: ['ROBERT STERNBERG', 'STERNBERG', 'ROBERT J. STERNBERG', 'ROBERT J STERNBERG'],
+    explanation:
+      'Robert Sternberg proposed the Triarchic Theory of Intelligence comprising Componential (Analytical), Experiential (Creative), and Contextual (Practical) domains.'
+  },
+  {
+    id: 'teacher-11',
+    number: 11,
+    moduleId: '2-4',
+    moduleCode: 'Module 2.4',
+    prompt:
+      'It pertains to the judicial act of adopting a foreigner and clothing him with the privileges of a native-born citizen.',
+    officialAnswer: 'NATURALIZATION',
+    acceptedAnswers: ['NATURALIZATION', 'JUDICIAL NATURALIZATION'],
+    explanation:
+      'Under de Leon (2011) and Art. IV, Sec. 1(4), Naturalization is the judicial act granting native-born privileges while renouncing former national allegiance.'
+  },
+  {
+    id: 'teacher-12',
+    number: 12,
+    moduleId: '3-3-1',
+    moduleCode: 'Module 3.3.1',
+    prompt: 'It is how emotions shown through actions, facial expression voice, and body language.',
+    officialAnswer: 'BEHAVIORAL EXPRESSION',
+    acceptedAnswers: ['BEHAVIORAL EXPRESSION', 'BEHAVIORAL', 'BEHAVIOURAL EXPRESSION'],
+    explanation:
+      'Behavioral Expression is the observable outward component of emotion (alongside Physiological Arousal, Cognitive Appraisal, and Subjective Experience).'
+  },
+  {
+    id: 'teacher-13',
+    number: 13,
+    moduleId: '2-5',
+    moduleCode: 'Module 2.5',
+    prompt: 'He wrote about the extended self in the digital world.',
+    officialAnswer: 'RUSSELL BELK',
+    acceptedAnswers: ['RUSSELL BELK', 'BELK', 'RUSSELL W. BELK', 'RUSSELL W BELK'],
+    explanation:
+      'Russell W. Belk authored "Extended Self in a Digital World," explaining how avatars, digital possessions, and online archives integrate into identity.'
+  },
+  {
+    id: 'teacher-14',
+    number: 14,
+    moduleId: '3-2',
+    moduleCode: 'Module 3.2',
+    prompt: 'It is a need or desire that energizes and directs behavior.',
+    officialAnswer: 'MOTIVATION',
+    acceptedAnswers: ['MOTIVATION'],
+    explanation:
+      'Module 3.2 defines Motivation as the internal need or desire (shaped by Nature and Nurture) that energizes and directs goal-oriented behavior.'
+  },
+  {
+    id: 'teacher-15',
+    number: 15,
+    moduleId: '3-3-3',
+    moduleCode: 'Module 3.3.3',
+    prompt: 'A state worry or mental tension caused by a difficult situation.',
+    officialAnswer: 'STRESS',
+    acceptedAnswers: ['STRESS'],
+    explanation:
+      'The World Health Organization defines Stress as a state of worry or mental tension caused by a difficult situation, prompting humans to address challenges and threats.'
+  },
+  {
+    id: 'teacher-16',
+    number: 16,
+    moduleId: '3-3-3',
+    moduleCode: 'Module 3.3.3',
+    prompt: 'It occurs when people experience positive events that require them to adjust.',
+    officialAnswer: 'EUSTRESS',
+    acceptedAnswers: ['EUSTRESS'],
+    explanation:
+      'Eustress is beneficial, energizing stress triggered by positive events and growth challenges requiring adaptation—contrasted with overwhelming Distress.'
+  },
+  {
+    id: 'teacher-17',
+    number: 17,
+    moduleId: '3-2',
+    moduleCode: 'Module 3.2',
+    prompt: 'Bandura indicated that there are different ways in building self-efficacy. Name only one',
+    officialAnswer: 'MASTERY EXPERIENCES (OR SOCIAL MODELING / SOCIAL PERSUASION / STATES OF PHYSIOLOGY)',
+    acceptedAnswers: [
+      'MASTERY EXPERIENCES',
+      'MASTERY EXPERIENCE',
+      'MASTERY',
+      'SOCIAL MODELING',
+      'VICARIOUS EXPERIENCES',
+      'VICARIOUS EXPERIENCE',
+      'SOCIAL PERSUASION',
+      'VERBAL PERSUASION',
+      'STATES OF PHYSIOLOGY',
+      'PHYSIOLOGICAL STATES',
+      'PHYSIOLOGICAL AND EMOTIONAL STATES',
+      'PSYCHOLOGICAL RESPONSES',
+      'EMOTIONAL STATES'
+    ],
+    explanation:
+      'Albert Bandura’s 4 Sources of Self-Efficacy are: (1) Mastery Experiences, (2) Social Modeling / Vicarious Experiences, (3) Social Persuasion, and (4) States of Physiology.'
+  },
+  {
+    id: 'teacher-18',
+    number: 18,
+    moduleId: '3-1',
+    moduleCode: 'Module 3.1',
+    prompt:
+      "According to the theory of multiple intelligence, it is the ability to be sensitive of other people's thoughts and emotions",
+    officialAnswer: 'INTERPERSONAL INTELLIGENCE',
+    acceptedAnswers: ['INTERPERSONAL INTELLIGENCE', 'INTERPERSONAL'],
+    explanation:
+      'In Howard Gardner’s Multiple Intelligences, Interpersonal Intelligence discerns others’ moods, motives, and feelings (vs. Intrapersonal = self-awareness).'
+  },
+  {
+    id: 'teacher-19',
+    number: 19,
+    moduleId: '2-4',
+    moduleCode: 'Module 2.4',
+    prompt: 'Section 1, Article IV of the ____ Constitution provides the criteria for citizenship in the Philippines.',
+    officialAnswer: '1987',
+    acceptedAnswers: ['1987', '1987 PHILIPPINE', '1987 PHILIPPINE CONSTITUTION', '1987 CONSTITUTION'],
+    explanation:
+      'Section 1, Article IV of the 1987 Philippine Constitution enumerates the four legal pathways to Filipino citizenship.'
+  },
+  {
+    id: 'teacher-20',
+    number: 20,
+    moduleId: '3-3-2',
+    moduleCode: 'Module 3.3.2',
+    prompt:
+      "It involves denial and masking of facial expressions to hide one's current emotional state in certain situations where expressing feelings will not always have positive outcomes, suppression may be practical.",
+    officialAnswer: 'SUPPRESSION',
+    acceptedAnswers: ['SUPPRESSION', 'EXPRESSIVE SUPPRESSION', 'EMOTIONAL SUPPRESSION'],
+    explanation:
+      'Module 3.3.2 notes that Suppression masks outward facial expressions late in an episode—costly if chronic, yet sometimes tactically practical.'
+  }
+];
+
 export const PROF_SLIDE_FOCUS: ProfSlideFocus[] = [
   {
     moduleId: '2-4',

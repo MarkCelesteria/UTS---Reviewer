@@ -108,7 +108,7 @@ export function LessonsView({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* Mobile Custom Dropdown Selector */}
       <div className="mb-5 flex flex-col gap-3 lg:hidden">
         <CustomDropdown
@@ -288,30 +288,30 @@ export function LessonsView({
 
                 {/* Reader Mode Toggle + Quick Actions */}
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-                  <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
+                  <div className="grid w-full grid-cols-2 rounded-lg border border-slate-200 bg-slate-50 p-1 sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-800">
                     <button
                       type="button"
                       onClick={() => setReaderTab('textbook')}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-center text-[11px] font-semibold transition sm:px-3 sm:text-xs sm:whitespace-nowrap ${
                         readerTab === 'textbook'
                           ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
                           : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      Full Textbook Depth
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                      <span>Full Textbook Depth</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setReaderTab('slides')}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-center text-[11px] font-semibold transition sm:px-3 sm:text-xs sm:whitespace-nowrap ${
                         readerTab === 'slides'
                           ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
                           : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
-                      <Layers className="h-3.5 w-3.5" />
-                      Slide Deck Breakdown
+                      <Layers className="h-3.5 w-3.5 shrink-0" />
+                      <span>Slide Deck Breakdown</span>
                     </button>
                   </div>
 

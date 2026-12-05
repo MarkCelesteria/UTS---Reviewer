@@ -284,11 +284,11 @@ export function MemorySleepSimulator() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setAttended((a) => !a)}
-                className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`rounded-lg border px-2.5 py-2 text-center text-xs font-semibold transition ${
                   attended
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-200'
                     : 'border-rose-500 bg-rose-50 text-rose-800 dark:border-rose-500 dark:bg-rose-950/50 dark:text-rose-200'
@@ -299,14 +299,14 @@ export function MemorySleepSimulator() {
               <button
                 type="button"
                 onClick={() => setRestorativeSleep((s) => !s)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-center text-xs font-semibold transition ${
                   restorativeSleep
                     ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                     : 'border-amber-500 bg-amber-50 text-amber-800 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200'
                 }`}
               >
-                {restorativeSleep ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-                {restorativeSleep ? '8h Sleep Consolidation' : '0h All-Nighter'}
+                {restorativeSleep ? <Moon className="h-3.5 w-3.5 shrink-0" /> : <Sun className="h-3.5 w-3.5 shrink-0" />}
+                <span>{restorativeSleep ? '8h Sleep Consolidation' : '0h All-Nighter'}</span>
               </button>
             </div>
           </div>
@@ -379,11 +379,11 @@ export function GoalsMindsetSimulator() {
           {/* Right: Dweck Toggle + SMART Builder */}
           <div className="lg:col-span-6 space-y-4">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Dweck Mindset Simulator (Setback Response)
                 </span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => setMindsetMode('growth')}
@@ -444,7 +444,7 @@ export function GoalsMindsetSimulator() {
 
             {/* Interactive SMART Grader */}
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
-              <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Locke &amp; Latham SMART Goal Checker
                 </span>

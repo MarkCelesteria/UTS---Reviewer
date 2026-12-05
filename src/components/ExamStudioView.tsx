@@ -9,10 +9,16 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-  AlertTriangle
+  AlertTriangle,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { MCQ_BANK, SCENARIO_DRILLS, ESSAY_PROMPTS } from '../data/exams';
-import { PROF_REVIEW_QUESTIONS, PROF_SLIDE_FOCUS } from '../data/professorTest';
+import {
+  PROF_IDENTIFICATION_ITEMS,
+  PROF_REVIEW_QUESTIONS,
+  PROF_SLIDE_FOCUS
+} from '../data/professorTest';
 import { ExamSubMode, McqQuestion, ModuleId } from '../types/course';
 import { CustomDropdown, DropdownOption } from './ui/CustomDropdown';
 
@@ -48,9 +54,22 @@ export function ExamStudioView({
   const [essayModelVisible, setEssayModelVisible] = useState<Record<string, boolean>>({});
 
   // Prof Review states
+  const [profSection, setProfSection] = useState<'identification' | 'mcq'>('identification');
   const [profAnswers, setProfAnswers] = useState<Record<string, string>>({});
   const [profShuffleSeed, setProfShuffleSeed] = useState(0);
   const [focusNotesOpen, setFocusNotesOpen] = useState(true);
+  const [idInputs, setIdInputs] = useState<Record<string, string>>({});
+  const [idChecked, setIdChecked] = useState<Record<string, boolean>>({});
+  const [idRevealed, setIdRevealed] = useState<Record<string, boolean>>({});
+
+  React.useEffect(() => {
+    if (!highlightDomId) return;
+    if (highlightDomId.startsWith('prof-id-')) {
+      setProfSection('identification');
+    } else if (highlightDomId.startsWith('prof-prof-')) {
+      setProfSection('mcq');
+    }
+  }, [highlightDomId]);
 
   const filterOptions: DropdownOption[] = [
     { value: 'all', label: 'All Modules (Full Comprehensive Exam)' },
@@ -113,8 +132,36 @@ export function ExamStudioView({
     return q.options.some((o) => o.id === chosen && o.isCorrect);
   }).length;
 
+  const filteredProfIds = useMemo(
+    () =>
+      moduleFilter === 'all'
+        ? PROF_IDENTIFICATION_ITEMS
+        : PROF_IDENTIFICATION_ITEMS.filter((item) => item.moduleId === moduleFilter),
+    [moduleFilter]
+  );
+
+  const normalizeAnswer = (raw: string) =>
+    raw
+      .trim()
+      .toUpperCase()
+      .replace(/[’']/g, "'")
+      .replace(/\s+/g, ' ');
+
+  const isIdCorrect = (id: string, acceptedAnswers: string[]) => {
+    const val = normalizeAnswer(idInputs[id] ?? '');
+    if (!val) return false;
+    return acceptedAnswers.some((ans) => normalizeAnswer(ans) === val);
+  };
+
+  const idCheckedCount = filteredProfIds.filter((item) => idChecked[item.id]).length;
+  const idCorrectCount = filteredProfIds.filter(
+    (item) => idChecked[item.id] && isIdCorrect(item.id, item.acceptedAnswers)
+  ).length;
+  const allIdRevealed =
+    filteredProfIds.length > 0 && filteredProfIds.every((item) => idRevealed[item.id]);
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* Header & Mode Switcher */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -126,18 +173,21 @@ export function ExamStudioView({
           </h1>
         </div>
 
-        <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:inline-flex sm:w-auto sm:flex-wrap dark:border-slate-800 dark:bg-slate-900">
           {[
             { id: 'mcq', label: `MCQ Bank (${MCQ_BANK.length})` },
             { id: 'drills', label: `Case Drills (${SCENARIO_DRILLS.length})` },
             { id: 'essays', label: `Essay Rubrics (${ESSAY_PROMPTS.length})` },
-            { id: 'prof-review', label: `Prof Review (${PROF_REVIEW_QUESTIONS.length})` }
+            {
+              id: 'prof-review',
+              label: `Prof Review (${PROF_IDENTIFICATION_ITEMS.length + PROF_REVIEW_QUESTIONS.length})`
+            }
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => onSubModeChange(tab.id as ExamSubMode)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+              className={`rounded-lg px-2 py-2 text-center text-xs font-semibold transition whitespace-nowrap sm:px-3 sm:py-1.5 sm:shrink-0 ${
                 subMode === tab.id
                   ? 'bg-sky-600 text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -198,14 +248,14 @@ export function ExamStudioView({
                     isHighlighted ? 'search-jump-highlight' : ''
                   }`}
                 >
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
                       Q{idx + 1} · {q.moduleCode} · {q.difficulty} · {q.conceptAnchor}
                     </span>
                     <button
                       type="button"
                       onClick={() => onJumpToLesson(q.moduleId)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
+                      className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
                       Review Lesson
@@ -461,10 +511,10 @@ export function ExamStudioView({
                         [essay.id]: !prev[essay.id]
                       }))
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
-                    <FileText className="h-3.5 w-3.5" />
-                    {showModel ? 'Hide Model Answer' : 'Reveal Full-Credit Model Answer'}
+                    <FileText className="h-3.5 w-3.5 shrink-0" />
+                    <span>{showModel ? 'Hide Model Answer' : 'Reveal Full-Credit Model Answer'}</span>
                   </button>
 
                   {showModel && (
@@ -483,6 +533,31 @@ export function ExamStudioView({
       {subMode === 'prof-review' && (
         <div className="space-y-5">
           <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:inline-flex sm:w-fit dark:border-slate-800 dark:bg-slate-950/60">
+              <button
+                type="button"
+                onClick={() => setProfSection('identification')}
+                className={`rounded-lg px-2.5 py-1.5 text-center text-xs font-semibold transition sm:px-3.5 ${
+                  profSection === 'identification'
+                    ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                Teacher Self-Assessment ({filteredProfIds.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setProfSection('mcq')}
+                className={`rounded-lg px-2.5 py-1.5 text-center text-xs font-semibold transition sm:px-3.5 ${
+                  profSection === 'mcq'
+                    ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                }`}
+              >
+                Prof Mock MCQs ({filteredProfQuestions.length})
+              </button>
+            </div>
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <CustomDropdown
                 label="Topic Filter"
@@ -491,29 +566,195 @@ export function ExamStudioView({
                 onChange={setModuleFilter}
                 className="w-full sm:w-72"
               />
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="mr-1 font-mono-num text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Score: {profCorrectCount} / {profAnsweredCount} answered ({filteredProfQuestions.length} total)
+
+              {profSection === 'identification' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="mr-1 font-mono-num text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    Score: {idCorrectCount} / {idCheckedCount} checked ({filteredProfIds.length} total)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextState = !allIdRevealed;
+                      const updates: Record<string, boolean> = {};
+                      filteredProfIds.forEach((item) => {
+                        updates[item.id] = nextState;
+                      });
+                      setIdRevealed((prev) => ({ ...prev, ...updates }));
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                  >
+                    {allIdRevealed ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" />
+                        Hide All Answers
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5" />
+                        Reveal All Answers
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIdInputs({});
+                      setIdChecked({});
+                      setIdRevealed({});
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset Form
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setProfShuffleSeed((s) => s + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
-                >
-                  <Shuffle className="h-3.5 w-3.5" />
-                  Shuffle
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setProfAnswers({})}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 whitespace-nowrap"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Clear Answers
-                </button>
-              </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="mr-1 font-mono-num text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    Score: {profCorrectCount} / {profAnsweredCount} answered ({filteredProfQuestions.length} total)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setProfShuffleSeed((s) => s + 1)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                  >
+                    <Shuffle className="h-3.5 w-3.5" />
+                    Shuffle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProfAnswers({})}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Clear Answers
+                  </button>
+                </div>
+              )}
             </div>
           </div>
+
+          {/* TEACHER 20-ITEM IDENTIFICATION SELF-ASSESSMENT */}
+          {profSection === 'identification' && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 text-xs leading-relaxed text-sky-950 sm:px-5 dark:border-sky-900/60 dark:bg-sky-950/35 dark:text-sky-100">
+                <span className="font-semibold">Teacher’s Self-Assessment for Final Exam (Identification · 20 Items):</span>{' '}
+                Type your answer in <span className="font-mono-num font-bold">CAPITAL LETTERS</span> just like the official review sheet, then press <span className="font-semibold">Check</span> or reveal the official key.
+              </div>
+
+              {filteredProfIds.map((item) => {
+                const userVal = idInputs[item.id] ?? '';
+                const checked = Boolean(idChecked[item.id]);
+                const revealed = Boolean(idRevealed[item.id]);
+                const correct = isIdCorrect(item.id, item.acceptedAnswers);
+                const isHighlighted = highlightDomId === `prof-id-${item.id}`;
+
+                return (
+                  <div
+                    key={item.id}
+                    id={`prof-id-${item.id}`}
+                    className={`rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900 ${
+                      isHighlighted ? 'search-jump-highlight' : ''
+                    }`}
+                  >
+                    <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Teacher Q{item.number} · {item.moduleCode} · Identification
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onJumpToLesson(item.moduleId)}
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        Review Lesson
+                      </button>
+                    </div>
+
+                    <p className="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+                      {item.prompt}
+                    </p>
+
+                    <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <input
+                        type="text"
+                        value={userVal}
+                        onChange={(e) => {
+                          const upper = e.target.value.toUpperCase();
+                          setIdInputs((prev) => ({ ...prev, [item.id]: upper }));
+                          if (checked) {
+                            setIdChecked((prev) => ({ ...prev, [item.id]: false }));
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && userVal.trim()) {
+                            e.preventDefault();
+                            setIdChecked((prev) => ({ ...prev, [item.id]: true }));
+                          }
+                        }}
+                        placeholder="TYPE ANSWER IN CAPITAL LETTERS..."
+                        className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono-num text-sm font-medium uppercase text-slate-900 placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100"
+                      />
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={!userVal.trim()}
+                          onClick={() =>
+                            setIdChecked((prev) => ({ ...prev, [item.id]: true }))
+                          }
+                          className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-700 disabled:opacity-40 whitespace-nowrap"
+                        >
+                          Check Answer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setIdRevealed((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                          }
+                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
+                        >
+                          {revealed ? 'Hide Key' : 'Show Key'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {(checked || revealed) && (
+                      <div
+                        className={`mt-3 rounded-xl border p-3.5 text-xs leading-relaxed ${
+                          checked
+                            ? correct
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-500/80 dark:bg-emerald-950/40 dark:text-emerald-100'
+                              : 'border-amber-500 bg-amber-50 text-amber-950 dark:border-amber-500/80 dark:bg-amber-950/40 dark:text-amber-100'
+                            : 'border-sky-200 bg-sky-50/70 text-slate-800 dark:border-sky-900/60 dark:bg-sky-950/35 dark:text-slate-200'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5 font-semibold">
+                          {checked && correct && (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          )}
+                          {checked && !correct && (
+                            <XCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                          )}
+                          <span>
+                            {checked
+                              ? correct
+                                ? 'Correct Match · Official Key: '
+                                : 'Compare with Official Key: '
+                              : 'Official Key: '}
+                          </span>
+                          <span className="font-mono-num font-bold tracking-wide">
+                            {item.officialAnswer}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 opacity-95">{item.explanation}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* High-Yield Slide Traps & Emphasis Sheet */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
@@ -576,28 +817,29 @@ export function ExamStudioView({
           </section>
 
           {/* Mock Professor Exam Items */}
-          <div className="space-y-4">
-            {filteredProfQuestions.map((q, idx) => {
-              const chosenId = profAnswers[q.id];
-              const isHighlighted = highlightDomId === `prof-${q.id}`;
-              return (
-                <div
-                  key={q.id}
-                  id={`prof-${q.id}`}
-                  className={`rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900 ${
-                    isHighlighted ? 'search-jump-highlight' : ''
-                  }`}
-                >
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Prof Q{idx + 1} · {q.moduleCode} · {q.difficulty} · {q.conceptAnchor}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onJumpToLesson(q.moduleId)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
+          {profSection === 'mcq' && (
+            <div className="space-y-4">
+              {filteredProfQuestions.map((q, idx) => {
+                const chosenId = profAnswers[q.id];
+                const isHighlighted = highlightDomId === `prof-${q.id}`;
+                return (
+                  <div
+                    key={q.id}
+                    id={`prof-${q.id}`}
+                    className={`rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900 ${
+                      isHighlighted ? 'search-jump-highlight' : ''
+                    }`}
+                  >
+                    <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Prof Q{idx + 1} · {q.moduleCode} · {q.difficulty} · {q.conceptAnchor}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onJumpToLesson(q.moduleId)}
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300 whitespace-nowrap"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
                       Review Lesson
                     </button>
                   </div>
@@ -659,10 +901,11 @@ export function ExamStudioView({
                       );
                     })}
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

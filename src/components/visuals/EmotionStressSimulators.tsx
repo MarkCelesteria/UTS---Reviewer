@@ -282,7 +282,7 @@ export function RegulationAgpdSimulator() {
               Upstream Cognitive Reappraisal vs. Downstream Suppression Cost
             </h4>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setStrategy('reappraisal')}
@@ -592,14 +592,14 @@ export function StressManagementSimulator() {
             <button
               type="button"
               onClick={() => setRecoveryActive((r) => !r)}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition whitespace-nowrap ${
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-center text-xs font-semibold leading-snug transition ${
                 recoveryActive
                   ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200'
                   : 'border-amber-500 bg-amber-50 text-amber-800 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200'
               }`}
             >
-              <HeartPulse className="h-4 w-4" />
-              {recoveryActive ? '● Coping & Rest Applied (Prevented Collapse)' : '▲ Unbuffered Chronic Load (Simulate Recovery)'}
+              <HeartPulse className="h-4 w-4 shrink-0" />
+              <span>{recoveryActive ? '● Coping & Rest Applied (Prevented Collapse)' : '▲ Unbuffered Chronic Load (Simulate Recovery)'}</span>
             </button>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
@@ -619,9 +619,9 @@ export function StressManagementSimulator() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* 4-7-8 & S.T.O.P. */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Wind className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <Wind className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
               <h4 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 4-7-8 Breathing &amp; S.T.O.P. Reset
               </h4>
@@ -638,7 +638,7 @@ export function StressManagementSimulator() {
             </button>
           </div>
 
-          <div className="mb-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/70">
             <div>
               <p className="text-[11px] font-medium text-slate-500 uppercase dark:text-slate-400">
                 Live Cadence (4s · 7s · 8s)
@@ -652,13 +652,13 @@ export function StressManagementSimulator() {
             </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {STOP_STEPS.map((st, idx) => (
               <button
                 key={st.letter}
                 type="button"
                 onClick={() => setStopIdx(idx)}
-                className={`rounded-lg border py-1.5 text-center text-xs font-bold transition ${
+                className={`rounded-lg border px-2 py-1.5 text-center text-xs font-bold transition ${
                   stopIdx === idx
                     ? 'border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-200'
                     : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
